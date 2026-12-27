@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react'
 import { BRANCH_SLOTS, type Goal } from '@/lib/goals'
+import { cn } from '@/lib/utils'
 import { BranchPanel, NewBranchPanel } from './branch-panel'
 import { GoalHeader, type GoalViewMode } from './goal-header'
 import { GoalListView } from './goal-list-view'
@@ -27,6 +28,7 @@ export function GoalTreeView({ initialGoal, goals }: { initialGoal: Goal; goals:
     focus?.kind === 'new' ? BRANCH_SLOTS[goal.milestones.length] : selected ? BRANCH_SLOTS[selectedIndex] : undefined
   // Dock the panel opposite the active branch so it never covers it.
   const dock = focusSlot?.side === 'right' ? 'left' : 'right'
+  const panelOpen = Boolean(selected) || (focus?.kind === 'new' && tree.canAddMilestone)
 
   return (
     <>
@@ -49,32 +51,38 @@ export function GoalTreeView({ initialGoal, goals }: { initialGoal: Goal; goals:
             />
           </div>
 
-          <div className="hidden md:contents">
-          <GoalTreeScene
-            goal={goal}
-            selectedId={selected?.id ?? null}
-            canAddMilestone={tree.canAddMilestone}
-            onSelect={toggleBranch}
-            onAddBranch={() => setFocus({ kind: 'new' })}
-          />
+          <div className={cn('hidden md:flex', dock === 'left' && 'md:flex-row-reverse')}>
+            <div className="min-w-0 flex-1">
+              <GoalTreeScene
+                goal={goal}
+                selectedId={selected?.id ?? null}
+                revealSide={panelOpen ? focusSlot?.side ?? null : null}
+                canAddMilestone={tree.canAddMilestone}
+                onSelect={toggleBranch}
+                onAddBranch={() => setFocus({ kind: 'new' })}
+              />
+            </div>
 
-          {selected && (
-            <BranchPanel
-              key={selected.id}
-              dock={dock}
-              onClose={close}
-              milestone={selected}
-              onToggleTask={(taskId) => tree.toggleTask(selected.id, taskId)}
-              onAddTask={(title) => tree.addTask(selected.id, title)}
-            />
-          )}
-          {focus?.kind === 'new' && tree.canAddMilestone && (
-            <NewBranchPanel
-              dock={dock}
-              onClose={close}
-              onAdd={(title) => setFocus({ kind: 'branch', id: tree.addMilestone(title) })}
-            />
-          )}
+            {panelOpen && (
+              <div className={cn('w-[320px] shrink-0', dock === 'right' ? 'mr-4' : 'ml-4')}>
+                {selected ? (
+                  <BranchPanel
+                    key={selected.id}
+                    dock={dock}
+                    onClose={close}
+                    milestone={selected}
+                    onToggleTask={(taskId) => tree.toggleTask(selected.id, taskId)}
+                    onAddTask={(title) => tree.addTask(selected.id, title)}
+                  />
+                ) : (
+                  <NewBranchPanel
+                    dock={dock}
+                    onClose={close}
+                    onAdd={(title) => setFocus({ kind: 'branch', id: tree.addMilestone(title) })}
+                  />
+                )}
+              </div>
+            )}
           </div>
         </section>
       ) : (

@@ -4,7 +4,8 @@ import { cn } from '@/lib/utils'
 import { milestoneProgress, type BranchSlot, type Milestone } from '@/lib/goals'
 import { Leaf, ProgressRing } from './tree-glyphs'
 
-const MAX_VISIBLE_LEAVES = 7
+// Leaves sit on the branch beside the node; more than three would reach the opposite side's leaves.
+const MAX_VISIBLE_LEAVES = 3
 
 /** Anchors its child at a branch tip; the node's centre sits exactly on the tip. */
 function BranchAnchor({ slot, children }: { slot: BranchSlot; children: React.ReactNode }) {
@@ -80,8 +81,8 @@ export function MilestoneBranch({ milestone, slot, selected, delay, onSelect }: 
           <span
             aria-hidden
             className={cn(
-              'absolute top-full mt-[max(5px,0.45cqw)] flex items-center gap-[max(2px,0.22cqw)]',
-              isLeft ? 'right-[calc(var(--node)+4px)] flex-row-reverse' : 'left-[calc(var(--node)+4px)]',
+              'pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center gap-[max(2px,0.22cqw)]',
+              isLeft ? 'left-full ml-[max(4px,0.4cqw)]' : 'right-full mr-[max(4px,0.4cqw)] flex-row-reverse',
             )}
           >
             {visibleLeaves.map((task, i) => (

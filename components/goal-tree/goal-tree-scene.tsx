@@ -8,28 +8,49 @@ import { EmptyBranchBud, MilestoneBranch } from './milestone-branch'
 type GoalTreeSceneProps = {
   goal: Goal
   selectedId: string | null
+  revealSide: 'left' | 'right' | null
   canAddMilestone: boolean
   onSelect: (milestoneId: string) => void
   onAddBranch: () => void
 }
 
-export function GoalTreeScene({ goal, selectedId, canAddMilestone, onSelect, onAddBranch }: GoalTreeSceneProps) {
+export function GoalTreeScene({
+  goal,
+  selectedId,
+  revealSide,
+  canAddMilestone,
+  onSelect,
+  onAddBranch,
+}: GoalTreeSceneProps) {
   const scrollerRef = useRef<HTMLDivElement>(null)
   const progress = goalProgress(goal)
   const leafCount = goal.milestones.reduce((sum, m) => sum + m.tasks.length, 0)
   const nextSlot = BRANCH_SLOTS[goal.milestones.length]
 
+  const revealRef = useRef(revealSide)
+  revealRef.current = revealSide
+
+  // When the panel narrows the scene, keep the active side of the tree in view instead of the centre.
+  useLayoutEffect(() => {
+    const el = scrollerRef.current
+    if (!el) return
+    const max = el.scrollWidth - el.clientWidth
+    el.scrollLeft = revealSide === 'left' ? 0 : revealSide === 'right' ? max : max / 2
+  }, [revealSide])
+
   useLayoutEffect(() => {
     const el = scrollerRef.current
     if (!el) return
     let lastWidth = -1
-    const center = () => {
+    const align = () => {
       if (el.clientWidth === lastWidth) return
       lastWidth = el.clientWidth
-      el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2
+      const max = el.scrollWidth - el.clientWidth
+      const side = revealRef.current
+      el.scrollLeft = side === 'left' ? 0 : side === 'right' ? max : max / 2
     }
-    center()
-    const observer = new ResizeObserver(center)
+    align()
+    const observer = new ResizeObserver(align)
     observer.observe(el)
     return () => observer.disconnect()
   }, [])

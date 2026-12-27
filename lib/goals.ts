@@ -22,18 +22,18 @@ export type Goal = {
  *  branch up and over the crown to the lowest right branch. Rows are evenly spaced (rather
  *  than pinned to the exact tips, which bunch at the crown) so labels never overlap. */
 export const BRANCH_SLOTS = [
-  { x: 14, y: 60, side: 'left' },
-  { x: 13, y: 49, side: 'left' },
-  { x: 16, y: 38, side: 'left' },
-  { x: 21, y: 27, side: 'left' },
-  { x: 28, y: 17, side: 'left' },
-  { x: 37, y: 8, side: 'left' },
-  { x: 63, y: 8, side: 'right' },
-  { x: 72, y: 17, side: 'right' },
-  { x: 79, y: 27, side: 'right' },
-  { x: 84, y: 38, side: 'right' },
-  { x: 87, y: 49, side: 'right' },
-  { x: 86, y: 60, side: 'right' },
+  { x: 14, y: 61, side: 'left' },
+  { x: 13, y: 50, side: 'left' },
+  { x: 15, y: 39, side: 'left' },
+  { x: 20, y: 28, side: 'left' },
+  { x: 27, y: 17, side: 'left' },
+  { x: 35, y: 6, side: 'left' },
+  { x: 65, y: 6, side: 'right' },
+  { x: 73, y: 17, side: 'right' },
+  { x: 80, y: 28, side: 'right' },
+  { x: 85, y: 39, side: 'right' },
+  { x: 87, y: 50, side: 'right' },
+  { x: 86, y: 61, side: 'right' },
 ] as const
 
 export type BranchSlot = (typeof BRANCH_SLOTS)[number]

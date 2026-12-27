@@ -32,8 +32,8 @@ function PanelShell({
     <aside
       aria-labelledby="branch-panel-title"
       className={cn(
-        'yn-panel-in relative z-20 mx-3 mb-3 flex flex-col gap-5 rounded-[16px] border border-border bg-chrome p-5 shadow-[0_18px_40px_-18px_rgba(90,85,55,0.35)] md:absolute md:inset-y-4 md:mx-0 md:mb-0 md:w-[340px] md:overflow-y-auto',
-        dock === 'right' ? 'md:right-4' : 'md:left-4',
+        'yn-panel-in relative z-20 mx-3 mb-3 flex flex-col gap-5 rounded-[16px] border border-border bg-chrome p-5 shadow-[0_18px_40px_-18px_rgba(90,85,55,0.35)] md:mx-0 md:my-4',
+        dock === 'right' ? 'md:origin-right' : 'md:origin-left',
       )}
     >
       <div className="flex items-start justify-between gap-3">
