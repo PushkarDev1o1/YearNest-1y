@@ -7,6 +7,7 @@ import { GoalHeader, type GoalViewMode } from './goal-header'
 import { GoalListView } from './goal-list-view'
 import { GoalPager, type GoalLink } from './goal-pager'
 import { GoalTreeScene } from './goal-tree-scene'
+import { MobileGoalTree } from './mobile-goal-tree'
 import { useGoalTree } from './use-goal-tree'
 
 type Focus = { kind: 'branch'; id: string } | { kind: 'new' } | null
@@ -17,6 +18,8 @@ export function GoalTreeView({ initialGoal, goals }: { initialGoal: Goal; goals:
   const [view, setView] = useState<GoalViewMode>('tree')
   const [focus, setFocus] = useState<Focus>(null)
   const close = useCallback(() => setFocus(null), [])
+  const toggleBranch = (id: string) =>
+    setFocus((f) => (f?.kind === 'branch' && f.id === id ? null : { kind: 'branch', id }))
 
   const selectedIndex = focus?.kind === 'branch' ? goal.milestones.findIndex((m) => m.id === focus.id) : -1
   const selected = selectedIndex >= 0 ? goal.milestones[selectedIndex] : undefined
@@ -32,11 +35,26 @@ export function GoalTreeView({ initialGoal, goals }: { initialGoal: Goal; goals:
       {view === 'tree' ? (
         <section aria-label={`${goal.title} goal tree`} className="relative">
           <p className="sr-only">{goal.intention}</p>
+          <div className="md:hidden">
+            <MobileGoalTree
+              goal={goal}
+              selectedId={selected?.id ?? null}
+              addingBranch={focus?.kind === 'new'}
+              canAddMilestone={tree.canAddMilestone}
+              onSelect={toggleBranch}
+              onToggleAddBranch={() => setFocus((f) => (f?.kind === 'new' ? null : { kind: 'new' }))}
+              onToggleTask={tree.toggleTask}
+              onAddTask={tree.addTask}
+              onAddBranch={(title) => setFocus({ kind: 'branch', id: tree.addMilestone(title) })}
+            />
+          </div>
+
+          <div className="hidden md:contents">
           <GoalTreeScene
             goal={goal}
             selectedId={selected?.id ?? null}
             canAddMilestone={tree.canAddMilestone}
-            onSelect={(id) => setFocus((f) => (f?.kind === 'branch' && f.id === id ? null : { kind: 'branch', id }))}
+            onSelect={toggleBranch}
             onAddBranch={() => setFocus({ kind: 'new' })}
           />
 
@@ -57,6 +75,7 @@ export function GoalTreeView({ initialGoal, goals }: { initialGoal: Goal; goals:
               onAdd={(title) => setFocus({ kind: 'branch', id: tree.addMilestone(title) })}
             />
           )}
+          </div>
         </section>
       ) : (
         <GoalListView tree={tree} />
