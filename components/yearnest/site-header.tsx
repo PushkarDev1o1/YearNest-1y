@@ -1,14 +1,15 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { useState } from 'react'
 import { Bell, Menu, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { NAV_ITEMS } from '@/lib/years'
 
-function Logo() {
+export function Logo() {
   return (
-    <a href="#" className="flex items-center gap-[5px]" aria-label="YearNest home">
+    <Link href="/" className="flex items-center gap-[5px]" aria-label="YearNest home">
       <Image
         src="/images/yearnest-logo.png"
         alt=""
@@ -20,11 +21,11 @@ function Logo() {
       <span className="font-serif text-[21px] font-semibold leading-none tracking-[-0.01em] text-foreground">
         YearNest
       </span>
-    </a>
+    </Link>
   )
 }
 
-function Avatar({ showName = true }: { showName?: boolean }) {
+export function Avatar({ showName = true }: { showName?: boolean }) {
   return (
     <button
       type="button"

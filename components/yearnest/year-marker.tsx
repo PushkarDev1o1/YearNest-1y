@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import type { ForestYear } from '@/lib/years'
 
@@ -5,6 +6,21 @@ type YearMarkerProps = {
   data: ForestYear
   dimmed: boolean
   delay: number
+}
+
+/** Invisible link over a tree's crown so the tree itself opens its goal page.
+ *  The year pill is the keyboard-accessible link; this one is pointer-only. */
+export function TreeHotspot({ data }: { data: ForestYear }) {
+  const { left, top, width, height } = data.hotspot
+  return (
+    <Link
+      href={`/goals/${data.goalId}`}
+      tabIndex={-1}
+      aria-hidden
+      className="absolute rounded-[40%] focus:outline-none"
+      style={{ left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%` }}
+    />
+  )
 }
 
 export function YearMarker({ data, dimmed, delay }: YearMarkerProps) {
@@ -15,9 +31,9 @@ export function YearMarker({ data, dimmed, delay }: YearMarkerProps) {
       className="yn-rise absolute flex -translate-x-1/2 flex-col items-center"
       style={{ left: `${data.x}%`, top: `${data.pillTop}%`, animationDelay: `${delay}ms` }}
     >
-      <button
-        type="button"
-        aria-label={`${data.year}: ${data.caption}`}
+      <Link
+        href={`/goals/${data.goalId}`}
+        aria-label={`Open the ${data.year} goal tree: ${data.caption}`}
         className={cn(
           'group flex flex-col items-center transition-all duration-500 ease-out',
           dimmed ? 'opacity-45 saturate-50' : 'opacity-100',
@@ -51,7 +67,7 @@ export function YearMarker({ data, dimmed, delay }: YearMarkerProps) {
         >
           {data.caption}
         </span>
-      </button>
+      </Link>
     </div>
   )
 }

@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { useLayoutEffect, useRef } from 'react'
 import { FOREST_YEARS, type YearFilterValue } from '@/lib/years'
-import { YearMarker } from './year-marker'
+import { TreeHotspot, YearMarker } from './year-marker'
 import { FlyingBirds } from './flying-birds'
 import { DriftingMist, FallingLeaves, Fireflies, WindFilter } from './forest-ambience'
 import { SwayingTrees } from './swaying-trees'
@@ -48,6 +48,10 @@ export function ForestScene({ filter }: { filter: YearFilterValue }) {
         <FlyingBirds />
         <FallingLeaves />
         <Fireflies />
+
+        {FOREST_YEARS.map((year) => (
+          <TreeHotspot key={`hotspot-${year.year}`} data={year} />
+        ))}
 
         {FOREST_YEARS.map((year, i) => (
           <YearMarker

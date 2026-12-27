@@ -50,6 +50,7 @@
   --color-pill: var(--pill);
   --color-pill-border: var(--pill-border);
   --color-chrome: var(--chrome);
+  --color-moss: var(--moss);
 }
 
 :root {
@@ -92,6 +93,7 @@
   --pill: #f2f0df;
   --pill-border: #b6ba9f;
   --chrome: #fbf9f5;
+  --moss: #5d7856;
 }
 
 @layer base {
@@ -169,11 +171,22 @@
   65% { transform: skewX(calc(var(--amp) * 0.2)) scaleX(0.998); }
 }
 
+@keyframes yn-bud {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 240, 223, 0.9), 0 0 14px 2px rgba(232, 226, 168, 0.55); }
+  50% { box-shadow: 0 0 0 4px rgba(242, 240, 223, 0.35), 0 0 22px 6px rgba(232, 226, 168, 0.75); }
+}
+@keyframes yn-panel-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.yn-bud { animation: yn-bud 3.6s ease-in-out infinite; }
+.yn-panel-in { animation: yn-panel-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
 .yn-no-scrollbar { scrollbar-width: none; }
 .yn-no-scrollbar::-webkit-scrollbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .yn-rise, .yn-fade { animation: none; }
+  .yn-rise, .yn-fade, .yn-bud, .yn-panel-in { animation: none; }
   .yn-motion, .yn-motion * { animation: none !important; }
   .yn-wind, .yn-rustle { filter: none; }
 }
