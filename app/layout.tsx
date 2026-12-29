@@ -31,7 +31,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${garamond.variable} ${sourceSans.variable} bg-background`}>
+    <html lang="en" className={`${garamond.variable} ${sourceSans.variable} bg-chrome overflow-x-clip`}>
       <body className="antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}

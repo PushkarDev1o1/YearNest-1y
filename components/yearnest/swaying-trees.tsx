@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { memo } from 'react'
 
 type Depth = 'bg' | 'fg' | 'hero'
 
@@ -30,7 +31,7 @@ const TREES: TreeLayer[] = [
 
 const AMPLITUDE: Record<Depth, string> = { bg: '0.55deg', fg: '0.85deg', hero: '1.05deg' }
 
-export function SwayingTrees() {
+export const SwayingTrees = /*#__PURE__*/ memo(function SwayingTrees() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       {TREES.map((tree) => (
@@ -69,4 +70,4 @@ export function SwayingTrees() {
       ))}
     </div>
   )
-}
+})

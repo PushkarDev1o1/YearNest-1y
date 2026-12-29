@@ -2,23 +2,27 @@
 
 import Image from 'next/image'
 import { useState } from 'react'
+import dynamic from 'next/dynamic'
 import type { YearFilterValue } from '@/lib/years'
 import { YearFilter } from './year-filter'
 import { ForestScene } from './forest-scene'
-import { LightRays } from './forest-ambience'
+
+const LightRays = dynamic(() => import('./forest-ambience').then((m) => m.LightRays), {
+  ssr: false,
+  loading: () => null,
+})
 
 export function ForestView() {
   const [filter, setFilter] = useState<YearFilterValue>('all')
 
   return (
     <section aria-labelledby="forest-view-title" className="relative">
-      <div className="relative lg:aspect-[2448/308]">
+      <div className="relative">
         <Image
           src="/images/forest-sky.webp"
           alt=""
           fill
-          priority
-          sizes="90vw"
+          sizes="100vw"
           className="object-cover object-bottom"
         />
         <div className="relative flex flex-col items-center px-5 pb-6 pt-9 text-center sm:pt-10 lg:pb-0 lg:pt-[33px]">

@@ -50,6 +50,7 @@
   --color-pill: var(--pill);
   --color-pill-border: var(--pill-border);
   --color-chrome: var(--chrome);
+  --color-moss: var(--moss);
 }
 
 :root {
@@ -92,6 +93,7 @@
   --pill: #f2f0df;
   --pill-border: #b6ba9f;
   --chrome: #fbf9f5;
+  --moss: #5d7856;
 }
 
 @layer base {
@@ -169,11 +171,51 @@
   65% { transform: skewX(calc(var(--amp) * 0.2)) scaleX(0.998); }
 }
 
+/* Gentle floating motion for leaves, keeping their own rotation intact via a wrapper. */
+@keyframes yn-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-3px) rotate(1.5deg); }
+  80% { transform: translateY(1px) rotate(-1deg); }
+}
+.yn-leaf-float {
+  display: inline-block;
+  animation: yn-float var(--float-dur, 3.6s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
+/* Per-branch wind sway; amplitude/duration/delay set inline per branch for organic variety. */
+.yn-branch-sway {
+  animation: yn-sway var(--sway-dur, 9s) ease-in-out var(--sway-delay, 0s) infinite;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.yn-branch-sway[data-selected="true"] {
+  animation-play-state: paused;
+}
+
+@keyframes yn-bud {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 240, 223, 0.9), 0 0 14px 2px rgba(232, 226, 168, 0.55); }
+  50% { box-shadow: 0 0 0 4px rgba(242, 240, 223, 0.35), 0 0 22px 6px rgba(232, 226, 168, 0.75); }
+}
+@keyframes yn-panel-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.yn-bud { animation: yn-bud 3.6s ease-in-out infinite; }
+.yn-panel-in { animation: yn-panel-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
 .yn-no-scrollbar { scrollbar-width: none; }
 .yn-no-scrollbar::-webkit-scrollbar { display: none; }
 
+/* Task remove button: visible on touch/mobile, revealed on hover or focus on desktop. */
+.yn-task-delete { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .yn-task-delete { opacity: 0; pointer-events: none; }
+  .yn-task-row:hover .yn-task-delete,
+  .yn-task-row:focus-within .yn-task-delete { opacity: 1; pointer-events: auto; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .yn-rise, .yn-fade { animation: none; }
+  .yn-rise, .yn-fade, .yn-bud, .yn-panel-in, .yn-leaf-float, .yn-branch-sway { animation: none; }
   .yn-motion, .yn-motion * { animation: none !important; }
   .yn-wind, .yn-rustle { filter: none; }
 }
