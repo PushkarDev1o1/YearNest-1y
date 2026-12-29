@@ -1,7 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import { memo, useCallback, useState } from 'react'
-import { Pencil, Trash2 } from 'lucide-react'
+import { ArrowRight, Pencil, Trash2 } from 'lucide-react'
 import { goalProgress, milestoneProgress, MAX_BRANCHES, type Goal, type Milestone } from '@/lib/goals'
 import { AddItemForm, ProgressBar, TaskList } from './task-list'
 import { ProgressRing } from './tree-glyphs'
@@ -108,7 +109,15 @@ export const GoalListView = /*#__PURE__*/ memo(function GoalListView({
                   <ProgressRing value={progress} className="absolute inset-0" />
                   <span className="relative text-[11px] font-bold text-moss tabular-nums">{progress}%</span>
                 </span>
-                <h2 className="font-serif text-[22px] font-semibold leading-tight text-foreground">{milestone.title}</h2>
+                <Link
+                  href={`/goals/${goal.id}/months/${milestone.id}`}
+                  className="group flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-1 py-0.5 transition-colors hover:text-moss"
+                >
+                  <h2 className="truncate font-serif text-[22px] font-semibold leading-tight text-foreground group-hover:text-moss">
+                    {milestone.title}
+                  </h2>
+                  <ArrowRight className="size-4 shrink-0 text-ink-soft opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />
+                </Link>
               </div>
               <TaskList milestone={milestone} onToggle={onToggleTask} onDelete={onDeleteTask} />
               <div className="mt-auto flex flex-col gap-3 border-t border-border pt-4">

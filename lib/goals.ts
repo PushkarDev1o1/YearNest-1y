@@ -4,10 +4,34 @@ export type Task = {
   done: boolean
 }
 
+export type MonthlyGoal = {
+  id: string
+  title: string
+  done: boolean
+}
+
+export type DayPlan = {
+  id: string
+  title: string
+  tasks: Task[]
+}
+
+export type WeekTaskMode = 'simple' | 'daily'
+
+export type WeekPlan = {
+  id: string
+  title: string
+  tasks: Task[]
+  days?: DayPlan[]
+  mode?: WeekTaskMode
+}
+
 export type Milestone = {
   id: string
   title: string
   tasks: Task[]
+  monthlyGoals?: MonthlyGoal[]
+  weeks?: WeekPlan[]
 }
 
 export type Goal = {
@@ -170,14 +194,46 @@ export function getAdjacentGoals(id: string) {
   }
 }
 
+export function getWeekTasks(week?: WeekPlan): Task[] {
+  if (!week) return []
+  return [...week.tasks, ...(week.days ?? []).flatMap((d) => d.tasks)]
+}
+
 export function milestoneProgress(milestone: Milestone) {
-  if (milestone.tasks.length === 0) return 0
-  const done = milestone.tasks.filter((t) => t.done).length
-  return Math.round((done / milestone.tasks.length) * 100)
+  const allTasks = [
+    ...milestone.tasks,
+    ...(milestone.weeks ?? []).flatMap((w) => getWeekTasks(w)),
+  ]
+  if (allTasks.length === 0) return 0
+  const done = allTasks.filter((t) => t.done).length
+  return Math.round((done / allTasks.length) * 100)
+}
+
+export function monthlyGoalsProgress(milestone: Milestone) {
+  const goals = milestone.monthlyGoals ?? []
+  if (goals.length === 0) return 0
+  const done = goals.filter((g) => g.done).length
+  return Math.round((done / goals.length) * 100)
+}
+
+export function weekProgress(week?: WeekPlan) {
+  const allTasks = getWeekTasks(week)
+  if (allTasks.length === 0) return 0
+  const done = allTasks.filter((t) => t.done).length
+  return Math.round((done / allTasks.length) * 100)
+}
+
+export function dayProgress(day: DayPlan) {
+  if (day.tasks.length === 0) return 0
+  const done = day.tasks.filter((t) => t.done).length
+  return Math.round((done / day.tasks.length) * 100)
 }
 
 export function goalProgress(goal: Goal) {
-  const tasks = goal.milestones.flatMap((m) => m.tasks)
+  const tasks = goal.milestones.flatMap((m) => [
+    ...m.tasks,
+    ...(m.weeks ?? []).flatMap((w) => getWeekTasks(w)),
+  ])
   if (tasks.length === 0) return 0
   return Math.round((tasks.filter((t) => t.done).length / tasks.length) * 100)
 }
@@ -196,4 +252,175 @@ export function renameMilestone(goal: Goal, milestoneId: string, title: string):
 export function deleteMilestone(goal: Goal, milestoneId: string): Goal {
   if (goal.milestones.length <= 1) return goal
   return { ...goal, milestones: goal.milestones.filter((m) => m.id !== milestoneId) }
+}
+
+const WEEK_DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+const WEEK_DAY_IDS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
+
+export function createDefaultWeekDays(): DayPlan[] {
+  return WEEK_DAY_IDS.map((id, i) => ({ id, title: WEEK_DAY_NAMES[i], tasks: [] }))
+}
+
+function updateWeek(
+  goal: Goal,
+  milestoneId: string,
+  weekId: string,
+  updater: (week: WeekPlan) => WeekPlan,
+): Goal {
+  return {
+    ...goal,
+    milestones: goal.milestones.map((m) => {
+      if (m.id !== milestoneId) return m
+      const weeks = m.weeks ?? []
+      const exists = weeks.some((w) => w.id === weekId)
+      const baseWeeks = exists
+        ? weeks
+        : [...weeks, { id: weekId, title: weekId.replace(/^w(\d+)$/, 'Week $1'), tasks: [] }]
+      return {
+        ...m,
+        weeks: baseWeeks.map((w) => (w.id === weekId ? updater(w) : w)),
+      }
+    }),
+  }
+}
+
+export function addMonthlyGoal(goal: Goal, milestoneId: string, id: string, title: string): Goal {
+  const trimmed = title.trim()
+  if (!trimmed) return goal
+  return {
+    ...goal,
+    milestones: goal.milestones.map((m) =>
+      m.id === milestoneId
+        ? {
+            ...m,
+            monthlyGoals: [...(m.monthlyGoals ?? []), { id, title: trimmed.slice(0, 60), done: false }],
+          }
+        : m,
+    ),
+  }
+}
+
+export function toggleMonthlyGoal(goal: Goal, milestoneId: string, monthlyGoalId: string): Goal {
+  return {
+    ...goal,
+    milestones: goal.milestones.map((m) =>
+      m.id === milestoneId
+        ? {
+            ...m,
+            monthlyGoals: (m.monthlyGoals ?? []).map((g) =>
+              g.id === monthlyGoalId ? { ...g, done: !g.done } : g,
+            ),
+          }
+        : m,
+    ),
+  }
+}
+
+export function deleteMonthlyGoal(goal: Goal, milestoneId: string, monthlyGoalId: string): Goal {
+  return {
+    ...goal,
+    milestones: goal.milestones.map((m) =>
+      m.id === milestoneId
+        ? { ...m, monthlyGoals: (m.monthlyGoals ?? []).filter((g) => g.id !== monthlyGoalId) }
+        : m,
+    ),
+  }
+}
+
+export function renameMonthlyGoal(goal: Goal, milestoneId: string, monthlyGoalId: string, title: string): Goal {
+  const trimmed = title.trim()
+  if (!trimmed) return goal
+  return {
+    ...goal,
+    milestones: goal.milestones.map((m) =>
+      m.id === milestoneId
+        ? {
+            ...m,
+            monthlyGoals: (m.monthlyGoals ?? []).map((g) =>
+              g.id === monthlyGoalId ? { ...g, title: trimmed.slice(0, 60) } : g,
+            ),
+          }
+        : m,
+    ),
+  }
+}
+
+export function setWeekTaskMode(goal: Goal, milestoneId: string, weekId: string, mode: WeekTaskMode): Goal {
+  return updateWeek(goal, milestoneId, weekId, (w) => ({ ...w, mode }))
+}
+
+export function addWeekTask(goal: Goal, milestoneId: string, weekId: string, id: string, title: string): Goal {
+  const trimmed = title.trim()
+  if (!trimmed) return goal
+  return updateWeek(goal, milestoneId, weekId, (w) => ({
+    ...w,
+    tasks: [...w.tasks, { id, title: trimmed.slice(0, 60), done: false }],
+  }))
+}
+
+export function toggleWeekTask(goal: Goal, milestoneId: string, weekId: string, taskId: string): Goal {
+  return updateWeek(goal, milestoneId, weekId, (w) => ({
+    ...w,
+    tasks: w.tasks.map((t) => (t.id === taskId ? { ...t, done: !t.done } : t)),
+  }))
+}
+
+export function deleteWeekTask(goal: Goal, milestoneId: string, weekId: string, taskId: string): Goal {
+  return updateWeek(goal, milestoneId, weekId, (w) => ({
+    ...w,
+    tasks: w.tasks.filter((t) => t.id !== taskId),
+  }))
+}
+
+export function addWeekDayTask(
+  goal: Goal,
+  milestoneId: string,
+  weekId: string,
+  dayId: string,
+  id: string,
+  title: string,
+): Goal {
+  const trimmed = title.trim()
+  if (!trimmed) return goal
+  return updateWeek(goal, milestoneId, weekId, (w) => {
+    const days = w.days && w.days.length > 0 ? w.days : createDefaultWeekDays()
+    return {
+      ...w,
+      days: days.map((d) =>
+        d.id === dayId ? { ...d, tasks: [...d.tasks, { id, title: trimmed.slice(0, 60), done: false }] } : d,
+      ),
+    }
+  })
+}
+
+export function toggleWeekDayTask(
+  goal: Goal,
+  milestoneId: string,
+  weekId: string,
+  dayId: string,
+  taskId: string,
+): Goal {
+  return updateWeek(goal, milestoneId, weekId, (w) => ({
+    ...w,
+    days: (w.days ?? []).map((d) =>
+      d.id === dayId
+        ? { ...d, tasks: d.tasks.map((t) => (t.id === taskId ? { ...t, done: !t.done } : t)) }
+        : d,
+    ),
+  }))
+}
+
+export function deleteWeekDayTask(
+  goal: Goal,
+  milestoneId: string,
+  weekId: string,
+  dayId: string,
+  taskId: string,
+): Goal {
+  return updateWeek(goal, milestoneId, weekId, (w) => ({
+    ...w,
+    days: (w.days ?? []).map((d) =>
+      d.id === dayId ? { ...d, tasks: d.tasks.filter((t) => t.id !== taskId) } : d,
+    ),
+  }))
 }

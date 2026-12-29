@@ -1,7 +1,24 @@
 'use client'
 
 import { useEffect, useReducer, useState } from 'react'
-import { MAX_BRANCHES, deleteMilestone, renameMilestone, type Goal } from '@/lib/goals'
+import {
+  MAX_BRANCHES,
+  addMonthlyGoal,
+  addWeekDayTask,
+  addWeekTask,
+  deleteMilestone,
+  deleteMonthlyGoal,
+  deleteWeekDayTask,
+  deleteWeekTask,
+  renameMilestone,
+  renameMonthlyGoal,
+  setWeekTaskMode,
+  toggleMonthlyGoal,
+  toggleWeekDayTask,
+  toggleWeekTask,
+  type Goal,
+  type WeekTaskMode,
+} from '@/lib/goals'
 
 type Action =
   | { type: 'hydrate'; goal: Goal }
@@ -11,6 +28,17 @@ type Action =
   | { type: 'delete-task'; milestoneId: string; taskId: string }
   | { type: 'rename-milestone'; milestoneId: string; title: string }
   | { type: 'delete-milestone'; milestoneId: string }
+  | { type: 'add-monthly-goal'; milestoneId: string; id: string; title: string }
+  | { type: 'toggle-monthly-goal'; milestoneId: string; monthlyGoalId: string }
+  | { type: 'delete-monthly-goal'; milestoneId: string; monthlyGoalId: string }
+  | { type: 'rename-monthly-goal'; milestoneId: string; monthlyGoalId: string; title: string }
+  | { type: 'set-week-mode'; milestoneId: string; weekId: string; mode: WeekTaskMode }
+  | { type: 'add-week-task'; milestoneId: string; weekId: string; id: string; title: string }
+  | { type: 'toggle-week-task'; milestoneId: string; weekId: string; taskId: string }
+  | { type: 'delete-week-task'; milestoneId: string; weekId: string; taskId: string }
+  | { type: 'add-week-day-task'; milestoneId: string; weekId: string; dayId: string; id: string; title: string }
+  | { type: 'toggle-week-day-task'; milestoneId: string; weekId: string; dayId: string; taskId: string }
+  | { type: 'delete-week-day-task'; milestoneId: string; weekId: string; dayId: string; taskId: string }
 
 const reducer = (goal: Goal, action: Action): Goal => {
   switch (action.type) {
@@ -50,6 +78,28 @@ const reducer = (goal: Goal, action: Action): Goal => {
       return renameMilestone(goal, action.milestoneId, action.title)
     case 'delete-milestone':
       return deleteMilestone(goal, action.milestoneId)
+    case 'add-monthly-goal':
+      return addMonthlyGoal(goal, action.milestoneId, action.id, action.title)
+    case 'toggle-monthly-goal':
+      return toggleMonthlyGoal(goal, action.milestoneId, action.monthlyGoalId)
+    case 'delete-monthly-goal':
+      return deleteMonthlyGoal(goal, action.milestoneId, action.monthlyGoalId)
+    case 'rename-monthly-goal':
+      return renameMonthlyGoal(goal, action.milestoneId, action.monthlyGoalId, action.title)
+    case 'set-week-mode':
+      return setWeekTaskMode(goal, action.milestoneId, action.weekId, action.mode)
+    case 'add-week-task':
+      return addWeekTask(goal, action.milestoneId, action.weekId, action.id, action.title)
+    case 'toggle-week-task':
+      return toggleWeekTask(goal, action.milestoneId, action.weekId, action.taskId)
+    case 'delete-week-task':
+      return deleteWeekTask(goal, action.milestoneId, action.weekId, action.taskId)
+    case 'add-week-day-task':
+      return addWeekDayTask(goal, action.milestoneId, action.weekId, action.dayId, action.id, action.title)
+    case 'toggle-week-day-task':
+      return toggleWeekDayTask(goal, action.milestoneId, action.weekId, action.dayId, action.taskId)
+    case 'delete-week-day-task':
+      return deleteWeekDayTask(goal, action.milestoneId, action.weekId, action.dayId, action.taskId)
   }
 }
 
@@ -99,6 +149,28 @@ export function useGoalTree(initial: Goal) {
     renameMilestone: (milestoneId: string, title: string) =>
       dispatch({ type: 'rename-milestone', milestoneId, title }),
     deleteMilestone: (milestoneId: string) => dispatch({ type: 'delete-milestone', milestoneId }),
+    addMonthlyGoal: (milestoneId: string, title: string) =>
+      dispatch({ type: 'add-monthly-goal', milestoneId, id: crypto.randomUUID(), title }),
+    toggleMonthlyGoal: (milestoneId: string, monthlyGoalId: string) =>
+      dispatch({ type: 'toggle-monthly-goal', milestoneId, monthlyGoalId }),
+    deleteMonthlyGoal: (milestoneId: string, monthlyGoalId: string) =>
+      dispatch({ type: 'delete-monthly-goal', milestoneId, monthlyGoalId }),
+    renameMonthlyGoal: (milestoneId: string, monthlyGoalId: string, title: string) =>
+      dispatch({ type: 'rename-monthly-goal', milestoneId, monthlyGoalId, title }),
+    setWeekMode: (milestoneId: string, weekId: string, mode: WeekTaskMode) =>
+      dispatch({ type: 'set-week-mode', milestoneId, weekId, mode }),
+    addWeekTask: (milestoneId: string, weekId: string, title: string) =>
+      dispatch({ type: 'add-week-task', milestoneId, weekId, id: crypto.randomUUID(), title }),
+    toggleWeekTask: (milestoneId: string, weekId: string, taskId: string) =>
+      dispatch({ type: 'toggle-week-task', milestoneId, weekId, taskId }),
+    deleteWeekTask: (milestoneId: string, weekId: string, taskId: string) =>
+      dispatch({ type: 'delete-week-task', milestoneId, weekId, taskId }),
+    addWeekDayTask: (milestoneId: string, weekId: string, dayId: string, title: string) =>
+      dispatch({ type: 'add-week-day-task', milestoneId, weekId, dayId, id: crypto.randomUUID(), title }),
+    toggleWeekDayTask: (milestoneId: string, weekId: string, dayId: string, taskId: string) =>
+      dispatch({ type: 'toggle-week-day-task', milestoneId, weekId, dayId, taskId }),
+    deleteWeekDayTask: (milestoneId: string, weekId: string, dayId: string, taskId: string) =>
+      dispatch({ type: 'delete-week-day-task', milestoneId, weekId, dayId, taskId }),
   }
 }
 

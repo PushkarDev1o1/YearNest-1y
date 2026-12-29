@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useCallback, useMemo, useState } from 'react'
 import { BRANCH_SLOTS, type Goal } from '@/lib/goals'
 import { cn } from '@/lib/utils'
@@ -14,12 +15,18 @@ import { useGoalTree } from './use-goal-tree'
 type Focus = { kind: 'branch'; id: string } | { kind: 'new' } | null
 
 export function GoalTreeView({ initialGoal, goals }: { initialGoal: Goal; goals: GoalLink[] }) {
+  const router = useRouter()
   const tree = useGoalTree(initialGoal)
   const { goal } = tree
   const [view, setView] = useState<GoalViewMode>('tree')
   const [focus, setFocus] = useState<Focus>(null)
   const close = useCallback(() => setFocus(null), [])
-  const toggleBranch = useCallback((id: string) => setFocus((f) => (f?.kind === 'branch' && f.id === id ? null : { kind: 'branch', id })), [])
+  const openMonth = useCallback(
+    (id: string) => {
+      router.push(`/goals/${goal.id}/months/${id}`)
+    },
+    [router, goal.id],
+  )
 
   const selectedIndex = focus?.kind === 'branch' ? goal.milestones.findIndex((m) => m.id === focus.id) : -1
   const selected = selectedIndex >= 0 ? goal.milestones[selectedIndex] : undefined
@@ -84,7 +91,7 @@ export function GoalTreeView({ initialGoal, goals }: { initialGoal: Goal; goals:
               selectedId={selectedId}
               addingBranch={focus?.kind === 'new'}
               canAddMilestone={tree.canAddMilestone}
-              onSelect={toggleBranch}
+              onSelect={openMonth}
               onToggleAddBranch={onToggleAddBranch}
               onToggleTask={tree.toggleTask}
               onDeleteTask={tree.deleteTask}
@@ -102,7 +109,7 @@ export function GoalTreeView({ initialGoal, goals }: { initialGoal: Goal; goals:
                 selectedId={selectedId}
                 revealSide={panelOpen ? focusSlot?.side ?? null : null}
                 canAddMilestone={tree.canAddMilestone}
-                onSelect={toggleBranch}
+                onSelect={openMonth}
                 onAddBranch={onAddBranch}
               />
             </div>
@@ -119,6 +126,15 @@ export function GoalTreeView({ initialGoal, goals }: { initialGoal: Goal; goals:
                   onAddTask={onPanelAddTask}
                   onRename={onPanelRenameBranch}
                   onDelete={onPanelDeleteBranch}
+                />
+              </div>
+            )}
+            {panelOpen && focus?.kind === 'new' && (
+              <div className={cn('w-[320px] shrink-0', dock === 'right' ? 'mr-4' : 'ml-4')}>
+                <NewBranchPanel
+                  dock={dock}
+                  onClose={close}
+                  onAdd={onAddBranchSubmit}
                 />
               </div>
             )}
